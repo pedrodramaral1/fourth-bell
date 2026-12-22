@@ -33,5 +33,5 @@ export class Musica {
     if (antes && antes.salto !== m.salto) { this.arq ? this.audio.currentTime = m.pos : this.yt.seekTo(m.pos, true); if (!m.pausada) o.p(); } else if (m.pausada) o.s(); else if (!this.tocando) { this.acerta(); o.p(); }
   }
   carrega() { const s = this.certo; if (this.arq) { this.monta(); this.audio.src = meusArquivos.get(this.m.id)?.url ?? 'arquivo/' + this.m.id; this.audio.currentTime = s; if (!this.m.pausada) this.audio.play().catch(() => {}); } else if (this.pronto) { this.yt[this.m.pausada ? 'cueVideoById' : 'loadVideoById']({ videoId: this.m.id, startSeconds: s < 2 ? 0 : s }); this.posto = null; this.aplica(); } }
-  acerta() { if (Math.abs(this.agora - this.certo) > 2.5) this.arq ? this.audio.currentTime = this.certo : this.yt.seekTo(this.certo, true); }
+  acerta() { if (this.sozinho) { const olha = () => this.tocando && Math.abs(this.agora - this.certo) > 1 && this.avisa('acerto', this.agora); olha(); clearTimeout(this.reolha); this.reolha = setTimeout(olha, 1500); return; } /* sem outros para acompanhar, quem manda é o tocador: anúncio ou internet lenta não comem o começo */ if (Math.abs(this.agora - this.certo) > 2.5) this.arq ? this.audio.currentTime = this.certo : this.yt.seekTo(this.certo, true); }
 }

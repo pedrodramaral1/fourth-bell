@@ -19,6 +19,7 @@ export class Sozinho {
     if (tipo === 'toca' || tipo === 'sugere') { const a = await this.acha(d.id); if (a.erro) return a; this.falhas = 0; if (tipo === 'toca' || !this.m) { this.fila = this.fila.filter(f => f.id !== a.id); this.toca(a, seg(d.s)); } else if (this.fila.length > 29) return { erro: 'The queue is full.' }; else if (!this.fila.some(f => f.id === a.id)) this.fila.push({ ...a, k: ++this.serie }); this.avisa(); return { ok: 1 }; }
     if (tipo === 'vota') { this.fila = this.fila.filter(f => f.k !== d.k); this.avisa(); }
     if (tipo === 'vai' && desta) { m.ini = Date.now() - seg(d.s) * 1000; if (m.pausa) m.pausa = Date.now(); m.salto++; this.avisa(); }
+    if (tipo === 'acerto' && m) { m.ini = Date.now() - seg(d.s) * 1000; this.avisa(); }
     if (tipo === 'ponto' && desta) { seg(d.s) ? this.pontos.set(m.id, seg(d.s)) : this.pontos.delete(m.id); this.avisa(); }
     if (tipo === 'pula' && (!d.n || desta)) { this.falhas = 0; this.avanca(); }
     if (tipo === 'pausa' && m) { if (m.pausa) { m.ini += Date.now() - m.pausa; m.pausa = null; } else m.pausa = Date.now(); this.avisa(); }
