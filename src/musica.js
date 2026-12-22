@@ -1,4 +1,4 @@
-import { contexto } from './som.js'; import { meusArquivos } from './sozinho.js';
+import { contexto } from './som.js'; import { meusArquivos } from './sozinho.js'; import { proprias } from './proprias.js';
 // Toca o que o servidor diz que está tocando, no mesmo ponto para todo mundo. Nunca repete sozinha.
 export function lerLink(s) { // aceita youtu.be, watch, shorts, live, embed, music.youtube e o tempo do link (t=83, t=1m23s)
   s = s.trim(); if (/spotify/i.test(s)) return { erro: "Spotify can't play inside other apps. Paste the YouTube link for that song." };
@@ -15,7 +15,7 @@ export class Musica {
       onError: () => { if (this.m && !this.arq) { this.muda(false); this.falhou = this.m.n; this.avisa('erro', this.m.n); } } } }); };
     const s = document.createElement('script'); s.src = 'https://www.youtube.com/iframe_api'; s.onerror = () => this.avisa('rede'); document.head.append(s);
   }
-  get arq() { return this.m?.id.startsWith('arq-'); }
+  get arq() { return !!this.m && (this.m.id.startsWith('arq-') || proprias.has(this.m.id)); }
   get duracao() { return (this.arq ? this.audio.duration : this.yt?.getDuration?.()) || 0; }
   get certo() { return this.m ? this.m.pos + (this.m.pausada ? 0 : (performance.now() - this.m.visto) / 1000) : 0; }
   get agora() { return this.arq ? this.audio.currentTime : this.yt?.getCurrentTime?.() ?? 0; }
@@ -32,6 +32,6 @@ export class Musica {
     const o = this.arq ? { p: () => this.audio.play(), s: () => this.audio.pause() } : this.pronto && { p: () => this.yt.playVideo(), s: () => this.yt.pauseVideo() }; if (!o) return;
     if (antes && antes.salto !== m.salto) { this.arq ? this.audio.currentTime = m.pos : this.yt.seekTo(m.pos, true); if (!m.pausada) o.p(); } else if (m.pausada) o.s(); else if (!this.tocando) { this.acerta(); o.p(); }
   }
-  carrega() { const s = this.certo; if (this.arq) { this.monta(); this.audio.src = meusArquivos.get(this.m.id)?.url ?? 'arquivo/' + this.m.id; this.audio.currentTime = s; if (!this.m.pausada) this.audio.play().catch(() => {}); } else if (this.pronto) { this.yt[this.m.pausada ? 'cueVideoById' : 'loadVideoById']({ videoId: this.m.id, startSeconds: s < 2 ? 0 : s }); this.posto = null; this.aplica(); } }
+  carrega() { const s = this.certo; if (this.arq) { this.monta(); if (this.pronto) this.yt.stopVideo(); this.audio.src = proprias.get(this.m.id) ?? meusArquivos.get(this.m.id)?.url ?? 'arquivo/' + this.m.id; this.audio.currentTime = s; if (!this.m.pausada) this.audio.play().catch(() => {}); } else if (this.pronto) { this.yt[this.m.pausada ? 'cueVideoById' : 'loadVideoById']({ videoId: this.m.id, startSeconds: s < 2 ? 0 : s }); this.posto = null; this.aplica(); } }
   acerta() { if (this.sozinho) { const olha = () => this.tocando && Math.abs(this.agora - this.certo) > 1 && this.avisa('acerto', this.agora); olha(); clearTimeout(this.reolha); this.reolha = setTimeout(olha, 1500); return; } /* sem outros para acompanhar, quem manda é o tocador: anúncio ou internet lenta não comem o começo */ if (Math.abs(this.agora - this.certo) > 2.5) this.arq ? this.audio.currentTime = this.certo : this.yt.seekTo(this.certo, true); }
 }

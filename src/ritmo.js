@@ -8,6 +8,7 @@ const MAPAS = {
   s6VaeFCxta8: { bpm: 105.5, zero: 28.3, calma: true, t: [[0, 'intro'], [6, 'verso'], [28.3, 'refrao'], [56, 'verso'], [87.8, 'refrao'], [112, 'ponte'], [143.7, 'verso'], [186.8, 'refrao'], [213, 'fim']] },
   '6H7wyPSinUU': { bpm: 125.6, zero: 68.8, t: [[0, 'intro'], [22.7, 'verso'], [64.4, 'sobe'], [68.8, 'refrao'], [96.6, 'ponte'], [111.8, 'verso'], [141.2, 'sobe'], [145.7, 'refrao'], [172.5, 'ponte'], [183.7, 'verso'], [218.4, 'sobe'], [222.7, 'refrao'], [241.5, 'ponte'], [253.3, 'verso'], [280.7, 'fim']] },
 };
+const CLIPE = { GzZWSrr5wFI: 76.5, s6VaeFCxta8: 1.5 }; // segundos de cena antes da música no clipe: o arquivo de áudio não tem
 // música colada por link: não há mapa, então a noite alterna trechos de 8 compassos e quem quiser marca a batida com o dedo
 const CICLO = [['verso', 32], ['sobe', 8], ['refrao', 32], ['ponte', 16]], VOLTA = CICLO.reduce((s, c) => s + c[1], 0);
 const FORCA = { intro: .45, verso: .68, sobe: .82, refrao: 1, ponte: .74, fim: .5 };
@@ -20,7 +21,7 @@ export class Ritmo {
   passo(dt, musica) {
     const m = musica.m, antes = this.trecho; this.mudou = false;
     if (!m || !musica.tocando) { this.pos = null; this.batida += dt * 40 / 60; this.forca += (.12 - this.forca) * (1 - Math.exp(-dt * 1.5)); this.subida = 0; if (!m || m.pausada) this.trecho = 'parada'; return this; }
-    const real = musica.agora; if (this.pos == null || this.id !== m.id || Math.abs(real - this.pos) > .6) this.pos = real; else { this.pos += dt; if (real !== this.visto) this.pos += (real - this.pos) * .12; } this.visto = real; this.id = m.id;
+    const real = musica.agora + (musica.arq ? CLIPE[m.id] ?? 0 : 0); if (this.pos == null || this.id !== m.id || Math.abs(real - this.pos) > .6) this.pos = real; else { this.pos += dt; if (real !== this.visto) this.pos += (real - this.pos) * .12; } this.visto = real; this.id = m.id;
     const M = this.mapa(m), b = (this.pos - M.zero) * M.bpm / 60, pulo = Math.abs(b + (this.base ?? 0) - this.batida); if (this.base == null || pulo > 1.5) this.base = Math.ceil((this.batida - b) / 32) * 32; // a contagem nunca anda para trás: quem usa o número não leva susto
     this.batida = Math.max(this.batida, b + this.base); this.calma = !!M.calma;
     if (M.t) { let i = 0; while (i < M.t.length - 1 && this.pos >= M.t[i + 1][0]) i++; this.trecho = M.t[i][1]; this.dentro = (this.pos - M.t[i][0]) * M.bpm / 60; this.falta = i < M.t.length - 1 ? M.t[i + 1][0] - this.pos : 99; this.dura = this.dentro + this.falta * M.bpm / 60; }

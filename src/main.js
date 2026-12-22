@@ -9,7 +9,7 @@ import { fachada } from './fachada.js';
 import { Derrames, Fumaca } from './bagunca.js';
 import { Pessoa, Mapa } from './gente.js'; import { PISTA, CENTRO, arejaVagas, espaca, encosta } from './espaco.js';
 import { Musica, lerLink } from './musica.js';
-import { Rede } from './rede.js'; import { Sozinho } from './sozinho.js';
+import { Rede } from './rede.js'; import { Sozinho } from './sozinho.js'; import { dona, guarda } from './proprias.js';
 import { Servir } from './copo.js';
 import { icone } from './icones.js';
 import { carta } from './falas.js';
@@ -177,7 +177,10 @@ tempo.oninput = () => { puxando = true; $('#t-agora').textContent = relogioM(+te
 setInterval(() => { if (puxando || !$('#p-musica').classList.contains('on')) return; const d = musica.duracao, a = Math.min(d, musica.agora || 0); tempo.max = Math.max(1, Math.floor(d)); tempo.value = a; tempo.setAttribute('aria-valuetext', relogioM(a)); $('#t-agora').textContent = relogioM(a); $('#t-fim').textContent = relogioM(d); }, 400);
 $('#ponto').onclick = () => { const m = musica.m; if (!m || musica.arq) return; const s = m.ponto ? 0 : Math.floor(musica.agora); if (s) pontos[m.id] = s; else delete pontos[m.id]; localStorage.setItem('pontos', JSON.stringify(pontos)); rede.manda('ponto', { n: m.n, s }); recado(s ? `Starts at ${relogioM(s)} from now on` : 'Starts from the top'); };
 for (const e of ['gesturestart', 'dblclick']) document.addEventListener(e, q => q.preventDefault(), { passive: false });
-addEventListener('dragover', e => e.preventDefault()); addEventListener('drop', e => { e.preventDefault(); const f = e.dataTransfer.files[0]; if (fase !== 'dentro' || !f) return; abre('musica', true); if (!f.type.startsWith('audio')) return avisoM("That isn't an audio file."); if (f.size > 40e6) return avisoM('File too big. The limit is 40 MB.'); sugere(rede.arquivo(f)); });
+addEventListener('dragover', e => e.preventDefault()); addEventListener('drop', e => { e.preventDefault(); const l = [...e.dataTransfer.files]; if (fase !== 'dentro' || !l.length) return; abre('musica', true); recebe(l); });
+$('#audios').onchange = e => { const l = [...e.target.files]; e.target.value = ''; recebe(l); };
+// arquivo com o nome de uma música da casa fica no lugar dela para sempre; os outros entram na fila
+async function recebe(l) { const fixas = []; avisoM(); for (const f of l) { if (!f.type.startsWith('audio') && !/\.(mp3|m4a|aac|wav|flac|ogg)$/i.test(f.name)) { avisoM("That isn't an audio file."); continue; } if (f.size > 40e6) { avisoM('File too big. The limit is 40 MB.'); continue; } const c = dona(f.name.replace(/\.\w+$/, '')); if (!c) { await sugere(rede.arquivo(f)); continue; } const ok = await guarda(c.id, f); fixas.push(separa(c.titulo)[0]); if (!ok) avisoM("This browser can't keep the file. It plays until you close the page."); if (musica.m?.id === c.id) { musica.muda(false); musica.m.pos = 0; musica.m.visto = performance.now(); if (musica.sozinho) rede.manda('acerto', { s: 0 }); musica.carrega(); } } if (fixas.length) { recado(`No ads: ${fixas.join(', ')}`); pintaMusica(); } }
 $('#pular').onclick = () => rede.manda('pula', { n: musica.m?.n }); $('#vol').value = musica.volume; $('#vol').oninput = e => { musica.volume = +e.target.value; musica.aplica(); };
 
 // ---------- confusão e festa
