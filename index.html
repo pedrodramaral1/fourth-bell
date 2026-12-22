@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="modo" content="sozinho"><meta name="robots" content="noindex"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Fourth Bell"><meta name="theme-color" content="#050807"><link rel="apple-touch-icon" href="lib/icone-iphone.png">
+<title>The Fourth Bell</title><link rel="icon" href="data:,">
+<script type="importmap">{"imports":{"three":"./lib/three.module.min.js"}}</script>
+<link rel="stylesheet" href="src/tela.css"></head>
+<body class="abrindo">
+<div id="telao"><div id="yt"></div></div>
+<canvas id="cena" tabindex="0" aria-label="Inside the pub"></canvas>
+<div id="veu"></div><div id="baloes"></div><div id="recado" role="status"></div><div id="festa" aria-hidden="true"></div><div id="clarao"></div><div id="flash"></div>
+
+<button id="mao" type="button" aria-label="Drink"></button>
+<button id="alvo" type="button"></button>
+<div id="acoes" role="group" aria-label="Actions"></div>
+
+<nav id="cantos" aria-label="Controls">
+  <button id="logo" type="button" aria-label="Music" aria-expanded="false"></button>
+  <div id="direita"><button id="b-sino" type="button" aria-label="Ring the bell"></button><button id="b-musica" type="button" aria-label="Change the song" aria-expanded="false"></button><button id="visao" type="button" aria-label="Change view"></button><button id="b-tv" type="button" aria-label="TV mode" aria-pressed="false"></button></div>
+</nav>
+
+<section class="painel" id="p-musica" aria-label="Music"><header><h2></h2><button id="pular" type="button" aria-label="Skip"></button><button class="x" aria-label="Close"></button></header>
+  <div id="faixa"><input id="tempo" type="range" min="0" max="1" value="0" step="1" aria-label="Song position"><span id="t-agora">0:00</span><button id="ponto" type="button" hidden></button><span id="t-fim">0:00</span></div>
+  <form id="sugere"><input type="text" inputmode="url" aria-label="YouTube link" placeholder="Paste a YouTube link" autocomplete="off"><div><button>Play now</button><button type="button" id="depois">Play next</button></div></form><p class="aviso" role="alert"></p>
+  <button type="button" id="batuca">Tap the beat</button><ol id="fila"></ol><label class="vol"><span></span><input id="vol" type="range" min="0" max="100" aria-label="Volume"></label></section>
+<section class="painel" id="p-copo" aria-label="Pour"><canvas width="300" height="416"></canvas><button type="button" id="serve">Hold to pour</button></section>
+
+<div id="abertura"><div id="marca">
+  <svg viewBox="-150 -170 300 520" aria-hidden="true"><defs><path id="folha" d="M0 -6C-10 -34 -62 -52 -66 -92C-69 -122 -36 -138 0 -106C36 -138 69 -122 66 -92C62 -52 10 -34 0 -6Z"/></defs>
+    <g class="fl"><use href="#folha"/></g><g class="fl"><use href="#folha" transform="rotate(120)"/></g><g class="fl"><use href="#folha" transform="rotate(-120)"/></g><path id="talo" d="M0 0C6 60 -8 130 0 330"/></svg>
+  <h1><span><small>The</small> Fourth</span><span>Bell</span></h1></div>
+  <button id="puxa" type="button" aria-label="Ring the fourth bell"><i></i></button></div>
+<script type="module" src="src/main.js"></script>
+</body></html>
